@@ -1,0 +1,100 @@
+version: 2
+
+sources:
+  - name: thelook
+    description: >
+      TheLook eCommerce: data e-commerce apparel sintetis dari Google
+      (public dataset). Di-generate ulang tiap hari, jadi model memakai
+      cut-off tetap var('cutoff_date').
+    database: bigquery-public-data
+    schema: thelook_ecommerce
+    tables:
+      - name: orders
+        description: "1 baris = 1 order."
+        columns:
+          - name: order_id
+            data_tests: [unique, not_null]
+          - name: user_id
+            data_tests: [not_null]
+
+      - name: order_items
+        description: "1 baris = 1 item dalam order (grain utama fakta penjualan)."
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+          - name: order_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('thelook', 'orders')
+                    field: order_id
+          - name: product_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('thelook', 'products')
+                    field: id
+          - name: status
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values:
+                      [
+                        "Processing",
+                        "Shipped",
+                        "Complete",
+                        "Cancelled",
+                        "Returned",
+                      ]
+
+      - name: products
+        description: "1 baris = 1 produk. brand (24) & name (2) ada yang null."
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+          - name: distribution_center_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('thelook', 'distribution_centers')
+                    field: id
+
+      - name: users
+        description: "1 baris = 1 customer."
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+          - name: traffic_source
+            data_tests: [not_null]
+
+      - name: events
+        description: "1 baris = 1 event web. 1 event purchase = 1 order_item."
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+          - name: session_id
+            data_tests: [not_null]
+
+      - name: distribution_centers
+        description: "1 baris = 1 gudang (10 DC)."
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+
+      - name: inventory_items
+        description: "1 baris = 1 unit stok."
+
+  - name: raw
+    description: "Data yang di-load sendiri lewat script di folder ingestion/."
+    database: darhan-portfolio
+    schema: raw
+    tables:
+      - name: public_holidays
+        description: "Hari libur 6 negara (2019-2026) dari library Python holidays. Sumber: ingestion/load_holidays.py"
+        columns:
+          - name: holiday_date
+            data_tests: [not_null]
+          - name: country_name
+            data_tests: [not_null]

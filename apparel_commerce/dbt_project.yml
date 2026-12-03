@@ -1,0 +1,36 @@
+name: "apparel_commerce"
+version: "1.0.0"
+profile: "apparel_commerce"
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+# Matikan dbt State (fitur cloud dbt Labs, butuh login) - tidak dipakai di project ini
+flags:
+  manage_state: false
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Periode analisis tetap (lihat docs/data_profile.md)
+vars:
+  start_date: "2019-01-01"
+  cutoff_date: "2026-12-01" # eksklusif: created_at < cutoff_date
+
+# BigQuery sandbox: tanpa DML -> hanya view/table, JANGAN incremental
+models:
+  apparel_commerce:
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
