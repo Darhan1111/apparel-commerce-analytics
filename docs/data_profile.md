@@ -16,9 +16,7 @@
 | orders               |   125.120 | 1 order            | ✅       | 2019-01-02 → 2026-12-03 |                        0 |
 | users                |   100.000 | 1 customer         | ✅       | 2019-01-02 → 2026-12-02 |                        0 |
 | products             |    29.120 | 1 produk (SKU)     | ✅       | –                       |                        – |
-| distribution_centers |      10\* | 1 gudang           | –        | –                       |                        – |
-
-\* Baris distribution_centers kepotong di screenshot; 10 adalah jumlah standar TheLook, cek ulang dengan scroll hasil query 01.
+| distribution_centers |        10 | 1 gudang           | –        | –                       |                        – |
 
 ## 2. Keputusan: periode analisis
 
@@ -65,5 +63,6 @@
 
 - **Funnel (Q4):** jumlah event `purchase` (180.905) = jumlah baris `order_items`, artinya 1 event purchase ≈ 1 item, bukan 1 order. Funnel dihitung di level **sesi** (`int_sessions`), bukan di-join 1:1 ke orders.
 - **DC (Q5):** durasi ship→deliver cuma 0–5 hari (data sintetis), jadi beda antar DC kemungkinan kecil. Rencana: tambahkan **processing time** (`created_at → shipped_at`) sebagai metrik kedua, dan laporkan apa adanya kalau ternyata seragam.
+- **User belanja sebelum signup:** ditemukan lewat test dbt `relationships` (Block 7). 1 user signup setelah cut-off tapi sudah punya 1 sesi & 1 item order sebelum signup (anomali sintetis). Keputusan: cut-off hanya diterapkan ke tabel transaksi (orders, order_items, events); tabel dimensi (users, products, DC) tidak difilter supaya semua fact punya pasangan di dim.
 - **Margin:** `cost` di `products` adalah biaya standar per produk; tidak ada diskon/ongkir/pajak.
 - **Sandbox:** semua model dbt pakai `view`/`table` (tanpa DML/incremental), tabel expire 60 hari → pipeline harus bisa di-rebuild dengan `dbt build`.
