@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: int_order_items_enriched
+    description: >
+      Item order + produk + DC + customer, lengkap dengan flag status,
+      net revenue, gross margin, dan durasi proses/pengiriman.
+      Grain sama dengan stg_thelook__order_items (1 baris = 1 item).
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: distribution_center_id
+        data_tests: [not_null]
+      - name: category
+        data_tests: [not_null]
+      - name: net_revenue
+        description: "sale_price untuk item yang tidak Cancelled/Returned, selain itu 0."
+      - name: net_gross_margin
+        description: "sale_price - cost untuk item yang tidak Cancelled/Returned, selain itu 0."
+      - name: processing_days
+        description: "Hari dari order dibuat sampai dikirim (desimal). Null kalau belum dikirim."
+      - name: ship_to_deliver_days
+        description: "Hari dari dikirim sampai diterima. Hanya terisi untuk status Complete & Returned."
+
+  - name: int_sessions
+    description: >
+      1 baris = 1 sesi web, dengan flag tahap funnel yang dicapai.
+      traffic_source & browser diambil dari event pertama sesi.
+    columns:
+      - name: session_id
+        data_tests: [unique, not_null]
+      - name: deepest_funnel_step
+        description: "Tahap terdalam yang dicapai sesi (diberi nomor biar urut di chart)."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["1_browse", "2_product", "3_cart", "4_purchase"]
+      - name: n_purchase_events
+        description: "Jumlah event purchase di sesi (1 event = 1 item, bukan 1 order)."
