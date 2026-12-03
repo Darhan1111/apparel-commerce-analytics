@@ -1,0 +1,107 @@
+version: 2
+
+models:
+  - name: stg_thelook__order_items
+    description: "Item order TheLook, sudah difilter periode analisis (start_date s/d sebelum cutoff_date)."
+    columns:
+      - name: order_item_id
+        description: "Primary key item order."
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests: [not_null]
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thelook__products')
+                field: product_id
+      - name: item_status
+        description: "Processing, Shipped, Complete, Cancelled, Returned."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  ["Processing", "Shipped", "Complete", "Cancelled", "Returned"]
+      - name: sale_price
+        description: "Harga jual item (USD)."
+        data_tests: [not_null]
+
+  - name: stg_thelook__products
+    description: "Master produk. brand/name null diisi 'Unknown'."
+    columns:
+      - name: product_id
+        description: "Primary key produk."
+        data_tests: [unique, not_null]
+      - name: brand
+        data_tests: [not_null]
+      - name: product_name
+        data_tests: [not_null]
+      - name: cost
+        description: "Biaya standar per produk (USD), dipakai untuk COGS."
+        data_tests: [not_null]
+
+  - name: stg_thelook__orders
+    description: "Order TheLook, difilter periode analisis."
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thelook__users')
+                field: user_id
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  ["Processing", "Shipped", "Complete", "Cancelled", "Returned"]
+
+  - name: stg_thelook__users
+    description: "Customer TheLook tanpa kolom PII. acquisition_channel = traffic_source saat daftar."
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: acquisition_channel
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Search", "Organic", "Facebook", "Email", "Display"]
+
+  - name: stg_thelook__events
+    description: "Event web TheLook, difilter periode analisis."
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: session_id
+        data_tests: [not_null]
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  [
+                    "home",
+                    "department",
+                    "product",
+                    "cart",
+                    "purchase",
+                    "cancel",
+                  ]
+
+  - name: stg_thelook__distribution_centers
+    description: "Master distribution center."
+    columns:
+      - name: distribution_center_id
+        data_tests: [unique, not_null]
+
+  - name: stg_raw__public_holidays
+    description: "Hari libur 6 negara teratas customer (2019-2026)."
+    columns:
+      - name: holiday_date
+        data_tests: [not_null]
+      - name: country_name
+        data_tests: [not_null]
