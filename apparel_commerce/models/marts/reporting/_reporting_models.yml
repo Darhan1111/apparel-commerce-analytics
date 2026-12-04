@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: rpt_order_items
+    description: >
+      Tabel lebar untuk dashboard Looker Studio: fct_order_items + atribut produk,
+      customer, dan kalender. Grain sama dengan fct_order_items.
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests: [not_null]
+      - name: year_month
+        data_tests: [not_null]
+
+  - name: rpt_sessions
+    description: "Tabel lebar untuk dashboard: fct_sessions + atribut kalender."
+    columns:
+      - name: session_id
+        data_tests: [unique, not_null]
+      - name: year_month
+        data_tests: [not_null]

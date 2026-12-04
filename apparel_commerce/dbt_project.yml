@@ -12,6 +12,7 @@ snapshot-paths: ["snapshots"]
 # Matikan dbt State (fitur cloud dbt Labs, butuh login) - tidak dipakai di project ini
 flags:
   manage_state: false
+  use_colors: false
 
 clean-targets:
   - "target"
